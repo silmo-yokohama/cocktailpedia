@@ -24,6 +24,9 @@ export function useRecentlyViewed() {
       const stored = localStorage.getItem(RECENTLY_VIEWED_KEY)
       if (stored) {
         const ids = JSON.parse(stored) as string[]
+        // サーバーには localStorage がなく、描画を合わせるためマウント後に読むのが正しい形。
+        // そのため set-state-in-effect の指摘はここでは当てはまらない
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setRecentlyViewed(ids)
       }
     } catch (error) {
