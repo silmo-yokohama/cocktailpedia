@@ -49,10 +49,16 @@ export function CocktailList({
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   // ソートやフィルターが変更された場合、リストをリセット
-  useEffect(() => {
+  // （Effect ではなく描画中に前回の props と比べて更新する。React 推奨の書き方）
+  const [prevInitial, setPrevInitial] = useState({ initialCocktails, initialHasMore })
+  if (
+    prevInitial.initialCocktails !== initialCocktails ||
+    prevInitial.initialHasMore !== initialHasMore
+  ) {
+    setPrevInitial({ initialCocktails, initialHasMore })
     setCocktails(initialCocktails)
     setHasMore(initialHasMore)
-  }, [initialCocktails, initialHasMore])
+  }
 
   /**
    * 追加データを読み込む

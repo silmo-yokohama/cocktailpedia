@@ -7,7 +7,7 @@
  * 既存材料の選択または新規登録を行い、レシピへの紐付けを可能にする。
  */
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback } from "react"
 import { toast } from "sonner"
 import { createIngredient } from "@/actions/ingredients"
 import type {
@@ -175,7 +175,17 @@ export function UnmatchedIngredientsDialog({
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // ダイアログが開かれた時、または未登録材料が変更された時にresolutionsを更新
-  useEffect(() => {
+  // （Effect ではなく描画中に前回の props と比べて更新する。React 推奨の書き方）
+  const [prevProps, setPrevProps] = useState<{
+    open: boolean
+    unmatchedIngredients: UnmatchedIngredientsDialogProps["unmatchedIngredients"]
+  } | null>(null)
+  if (
+    prevProps === null ||
+    prevProps.open !== open ||
+    prevProps.unmatchedIngredients !== unmatchedIngredients
+  ) {
+    setPrevProps({ open, unmatchedIngredients })
     if (open && unmatchedIngredients.length > 0) {
       setResolutions(
         unmatchedIngredients.map((ingredient) => ({
@@ -187,7 +197,7 @@ export function UnmatchedIngredientsDialog({
         }))
       )
     }
-  }, [open, unmatchedIngredients])
+  }
 
   /**
    * 処理モードを変更
